@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>证件照换底色 - 白底/蓝底/红底一键换，照片不上传</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23438edb'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%23fff'/%3E%3Cellipse cx='50' cy='88' rx='28' ry='22' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="description" content="免费在线证件照换底色工具：白底、蓝底、红底互换，一寸/二寸尺寸裁剪。纯浏览器本地处理，照片不上传服务器，免注册打开即用。">
+<style>
+  :root { --ink:#1c2430; --muted:#5b6675; --line:#dde3ea; --accent:#2563eb; --bg:#f6f8fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:920px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:26px; margin:8px 0 6px; }
+  .sub { color:var(--muted); margin:0 0 20px; line-height:1.6; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  #drop { border:2px dashed #b9c6d6; border-radius:12px; padding:34px 16px; text-align:center; color:var(--muted); cursor:pointer; }
+  #drop.over { border-color:var(--accent); color:var(--accent); background:#eff5ff; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; }
+  .row label { color:var(--muted); font-size:14px; min-width:64px; }
+  button, select { font-size:15px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
+  button.on { border-color:var(--accent); color:var(--accent); background:#eff5ff; font-weight:600; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  .swatch { width:34px; height:34px; padding:0; border-radius:8px; }
+  input[type=range] { flex:1; min-width:140px; }
+  input[type=color] { width:44px; height:34px; border:1px solid var(--line); border-radius:8px; padding:2px; background:#fff; }
+  .stage { display:flex; gap:18px; flex-wrap:wrap; }
+  .stage figure { margin:0; text-align:center; }
+  .stage figcaption { color:var(--muted); font-size:13px; margin-top:6px; }
+  canvas.preview { max-width:100%; max-height:460px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  #status { color:var(--muted); font-size:14px; min-height:20px; }
+  .note { color:var(--muted); font-size:14px; line-height:1.7; }
+  footer { color:var(--muted); font-size:14px; line-height:1.8; margin-top:24px; }
+  footer a { color:var(--accent); text-decoration:none; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>证件照换底色</h1>
+  <p class="sub">白底、蓝底、红底一键互换，可裁成一寸 / 二寸标准尺寸。<strong>照片只在你的浏览器里处理，不上传服务器</strong>，免注册，打开即用。</p>
+
+  <div class="card">
+    <div id="drop">把证件照拖到这里，或点击选择照片（JPG / PNG）<br><span style="font-size:13px">没有照片？点下面的「用示例图试试」</span></div>
+    <input type="file" id="file" accept="image/*" class="hidden">
+    <div class="row">
+      <button id="example" type="button">用示例图试试</button>
+      <span id="status"></span>
+    </div>
+  </div>
+
+  <div class="card hidden" id="panel">
+    <div class="row">
+      <label>新底色</label>
+      <button class="swatch color-btn" data-color="#ffffff" style="background:#ffffff" title="白底" aria-label="白底"></button>
+      <button class="swatch color-btn on" data-color="#438edb" style="background:#438edb" title="蓝底" aria-label="蓝底"></button>
+      <button class="swatch color-btn" data-color="#d9001b" style="background:#d9001b" title="红底" aria-label="红底"></button>
+      <input type="color" id="custom" value="#438edb" title="自定义颜色">
+      <span id="colorName">蓝底</span>
+    </div>
+    <div class="row">
+      <label>尺寸</label>
+      <select id="size">
+        <option value="295x413" selected>一寸（295×413）</option>
+        <option value="413x579">二寸（413×579）</option>
+        <option value="413x531">小二寸（413×531）</option>
+        <option value="orig">原图比例（不裁剪）</option>
+      </select>
+      <label style="min-width:auto">放大</label>
+      <input type="range" id="zoom" min="1" max="2" step="0.05" value="1">
+    </div>
+    <div class="row">
+      <label>换底强度</label>
+      <input type="range" id="tol" min="10" max="160" step="2" value="60">
+      <span class="note">边缘没换干净就调大；头发/衣服被吃掉就调小</span>
+    </div>
+    <div class="stage">
+      <figure><canvas id="before" class="preview"></canvas><figcaption>原图（点击背景处可重新取色）</figcaption></figure>
+      <figure><canvas id="after" class="preview"></canvas><figcaption>换底后</figcaption></figure>
+    </div>
+    <div class="row">
+      <button class="primary" id="dlJpg" type="button">下载 JPG</button>
+      <button id="dlPng" type="button">下载 PNG</button>
+    </div>
+  </div>
+
+  <div class="card note">
+    <strong>使用说明</strong><br>
+    · 适合<strong>纯色背景</strong>的证件照（白墙、蓝幕布等拍的都行）；背景有花纹、景物或阴影很重时效果有限。<br>
+    · 换不干净：调大「换底强度」，或点一下原图的背景处重新取色再试。<br>
+    · 人物边缘被吃掉（头发丝、浅色衣服）：调小「换底强度」。<br>
+    · 全部处理都在本地完成，关掉页面照片就没了，不会留存。
+  </div>
+
+  <footer>
+    同系列小工具：
+    <a href="https://ka-ggg.github.io/table-cleaner/">表格清洗</a> ·
+    <a href="https://ka-ggg.github.io/table-split-merge/">表格拆分/合并</a><br>
+    作者是一名高二在读学生，负责提需求与验收；本工具主要由 AI（Muse）协助完成，在此致谢。开源（MIT）：<a href="https://github.com/ka-ggg/id-photo-bg">github.com/ka-ggg/id-photo-bg</a>
+  </footer>
+</div>
+<script src="core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var core = window.IdPhotoCore;
+  var $ = function (id) { return document.getElementById(id); };
+  var srcCanvas = document.createElement('canvas'); // 原图（限幅后）
+  var bgSample = null;      // 背景样本色 [r,g,b]
+  var targetHex = '#438edb';
+  var hasImage = false;
+
+  function setStatus(t) { $('status').textContent = t || ''; }
+
+  function loadImage(img) {
+    var maxSide = 1600;
+    var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+    srcCanvas.width = Math.round(img.width * scale);
+    srcCanvas.height = Math.round(img.height * scale);
+    srcCanvas.getContext('2d').drawImage(img, 0, 0, srcCanvas.width, srcCanvas.height);
+    var d = srcCanvas.getContext('2d').getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+    bgSample = core.sampleBackground(d.data, srcCanvas.width, srcCanvas.height);
+    hasImage = true;
+    $('panel').classList.remove('hidden');
+    setStatus('已载入 ' + img.width + '×' + img.height + '，自动识别背景色 rgb(' + bgSample.join(',') + ')');
+    render();
+  }
+
+  function cropRect() {
+    var v = $('size').value;
+    if (v === 'orig') return { x: 0, y: 0, w: srcCanvas.width, h: srcCanvas.height };
+    var parts = v.split('x');
+    return core.centerCrop(srcCanvas.width, srcCanvas.height,
+      Number(parts[0]) / Number(parts[1]), Number($('zoom').value));
+  }
+
+  function render() {
+    if (!hasImage) return;
+    var r = cropRect();
+    var before = $('before'), after = $('after');
+    [before, after].forEach(function (c) { c.width = r.w; c.height = r.h; });
+    before.getContext('2d').drawImage(srcCanvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+    var ctx = after.getContext('2d');
+    ctx.drawImage(srcCanvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+    var imgData = ctx.getImageData(0, 0, r.w, r.h);
+    var res = core.replaceBackground(imgData.data, r.w, r.h, {
+      bg: bgSample,
+      target: core.hexToRgb(targetHex),
+      tolerance: Number($('tol').value),
+      feather: 30
+    });
+    ctx.putImageData(imgData, 0, 0);
+    if (res.replaced / res.total < 0.02) {
+      setStatus('提示：只换掉了很少的背景，可能背景不是纯色，或点一下原图背景处重新取色。');
+    }
+  }
+
+  var debounce = null;
+  function renderSoon() { clearTimeout(debounce); debounce = setTimeout(render, 120); }
+
+  // 文件选择 / 拖放
+  var drop = $('drop'), file = $('file');
+  drop.addEventListener('click', function () { file.click(); });
+  file.addEventListener('change', function () { if (file.files[0]) readFile(file.files[0]); });
+  ['dragover', 'dragenter'].forEach(function (e) {
+    drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (e) {
+    drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (ev) {
+    var f = ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (f) readFile(f);
+  });
+  function readFile(f) {
+    if (!/^image\//.test(f.type)) { setStatus('请选择图片文件（JPG / PNG）。'); return; }
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function () { loadImage(img); URL.revokeObjectURL(url); };
+    img.onerror = function () { setStatus('图片读取失败，换一张试试。'); URL.revokeObjectURL(url); };
+    img.src = url;
+  }
+
+  // 示例图：程序绘制的绿底人像示意
+  $('example').addEventListener('click', function () {
+    var c = document.createElement('canvas'); c.width = 600; c.height = 800;
+    var g = c.getContext('2d');
+    g.fillStyle = '#1a9e4b'; g.fillRect(0, 0, 600, 800);
+    g.fillStyle = '#2b3a55'; // 肩膀/衣服
+    g.beginPath(); g.ellipse(300, 820, 230, 300, 0, Math.PI, 0); g.fill();
+    g.fillStyle = '#f2c9a4'; // 脖子+脸
+    g.fillRect(272, 430, 56, 110);
+    g.beginPath(); g.ellipse(300, 330, 115, 140, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#22252b'; // 头发
+    g.beginPath(); g.ellipse(300, 235, 122, 80, 0, Math.PI, 0); g.fill();
+    g.fillRect(178, 235, 26, 150); g.fillRect(396, 235, 26, 150);
+    g.fillStyle = '#ffffff'; // 白衬衫领（内部浅色，不应被误换）
+    g.beginPath(); g.moveTo(255, 540); g.lineTo(345, 540); g.lineTo(300, 640); g.closePath(); g.fill();
+    var img = new Image();
+    img.onload = function () { loadImage(img); setStatus('示例图（程序绘制）已载入，试试切换白底/蓝底/红底。'); };
+    img.src = c.toDataURL('image/png');
+  });
+
+  // 底色选择
+  var names = { '#ffffff': '白底', '#438edb': '蓝底', '#d9001b': '红底' };
+  document.querySelectorAll('.color-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      targetHex = btn.getAttribute('data-color');
+      $('custom').value = targetHex;
+      $('colorName').textContent = names[targetHex] || targetHex;
+      document.querySelectorAll('.color-btn').forEach(function (b) { b.classList.toggle('on', b === btn); });
+      render();
+    });
+  });
+  $('custom').addEventListener('input', function () {
+    targetHex = $('custom').value;
+    $('colorName').textContent = '自定义 ' + targetHex;
+    document.querySelectorAll('.color-btn').forEach(function (b) { b.classList.remove('on'); });
+    renderSoon();
+  });
+
+  $('size').addEventListener('change', render);
+  $('zoom').addEventListener('input', renderSoon);
+  $('tol').addEventListener('input', renderSoon);
+
+  // 点击原图背景重新取色
+  $('before').addEventListener('click', function (ev) {
+    var rect = ev.target.getBoundingClientRect();
+    var r = cropRect();
+    var x = Math.floor((ev.clientX - rect.left) / rect.width * r.w) + r.x;
+    var y = Math.floor((ev.clientY - rect.top) / rect.height * r.h) + r.y;
+    x = Math.max(0, Math.min(srcCanvas.width - 1, x));
+    y = Math.max(0, Math.min(srcCanvas.height - 1, y));
+    var d = srcCanvas.getContext('2d').getImageData(x, y, 1, 1).data;
+    bgSample = [d[0], d[1], d[2]];
+    setStatus('已按点击处取背景色 rgb(' + bgSample.join(',') + ')');
+    render();
+  });
+
+  function download(type) {
+    if (!hasImage) return;
+    var v = $('size').value;
+    var out = document.createElement('canvas');
+    if (v === 'orig') { out.width = $('after').width; out.height = $('after').height; }
+    else { var p = v.split('x'); out.width = Number(p[0]); out.height = Number(p[1]); }
+    out.getContext('2d').drawImage($('after'), 0, 0, out.width, out.height);
+    var a = document.createElement('a');
+    a.download = '证件照-' + ($('colorName').textContent.replace(/\s.*/, '')) + '-' + out.width + 'x' + out.height + (type === 'image/png' ? '.png' : '.jpg');
+    a.href = out.toDataURL(type, 0.92);
+    a.click();
+    setStatus('已下载 ' + a.download);
+  }
+  $('dlJpg').addEventListener('click', function () { download('image/jpeg'); });
+  $('dlPng').addEventListener('click', function () { download('image/png'); });
+})();
+</script>
+</body>
+</html>

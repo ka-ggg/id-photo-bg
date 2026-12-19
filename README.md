@@ -24,3 +24,9 @@
 作者是一名高二在读学生，负责提需求与验收；本工具主要由 AI（Muse）协助完成，在此致谢。同系列还有[表格清洗](https://ka-ggg.github.io/table-cleaner/)与[表格拆分/合并](https://ka-ggg.github.io/table-split-merge/)。
 
 MIT License
+
+## 同系列微工具
+
+- [表格清洗](https://ka-ggg.github.io/table-cleaner/)
+- [表格拆分/合并](https://ka-ggg.github.io/table-split-merge/)
+- [图片压缩/格式转换](https://ka-ggg.github.io/image-compress/)

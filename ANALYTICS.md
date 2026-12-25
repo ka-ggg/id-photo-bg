@@ -10,7 +10,7 @@
    路径不同，共用同一个 GoatCounter 站点即可按路径区分，不用建四个站）。
 2. 把 `index.html` 里 `GOATCOUNTER_CODE` 的空字符串改成站点代码，例如
    `window.GOATCOUNTER_CODE = "ka-ggg";`（只填代码，不要把官网给的整段
-   `<script>` 贴进来；其余四个工具仓库做同样改动）。
+   `<script>` 贴进来；其余三个工具仓库做同样改动）。
 3. 提交并等 GitHub Pages 上线后，自己打开页面一次，到 GoatCounter 后台
    确认出现该路径的访问记录，再开始对外分发。
 

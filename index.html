@@ -82,6 +82,11 @@
       <button class="primary" id="dlJpg" type="button">下载 JPG</button>
       <button id="dlPng" type="button">下载 PNG</button>
     </div>
+    <div id="done-card" hidden style="border:1px solid #c9d8f5;background:#eff5ff;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14px;line-height:1.7">
+      <strong>下载好了。</strong>报名系统常限制照片大小——还要压到指定 KB？同系列的
+      <a href="https://ka-ggg.github.io/image-compress/?utm_source=id-photo-bg&utm_medium=done">图片压缩 / 格式转换</a>
+      可以压到指定 KB 以内，同样在浏览器本地处理，照片不上传。
+    </div>
   </div>
 
   <div class="card note">
@@ -103,10 +108,11 @@
 
   <footer>
     同系列小工具：
-    <a href="https://ka-ggg.github.io/table-cleaner/">表格清洗</a> ·
-    <a href="https://ka-ggg.github.io/table-split-merge/">表格拆分/合并</a><br>
+    <a href="https://ka-ggg.github.io/table-cleaner/?utm_source=id-photo-bg&utm_medium=footer">表格清洗</a> ·
+    <a href="https://ka-ggg.github.io/table-split-merge/?utm_source=id-photo-bg&utm_medium=footer">表格拆分/合并</a> ·
+    <a href="https://ka-ggg.github.io/image-compress/?utm_source=id-photo-bg&utm_medium=footer">图片压缩/格式转换</a><br>
     作者是一名高二在读学生，负责提需求与验收；本工具主要由 AI（Muse）协助完成，在此致谢。开源（MIT）：<a href="https://github.com/ka-ggg/id-photo-bg">github.com/ka-ggg/id-photo-bg</a>
-  <br>同系列微工具：<a href="https://ka-ggg.github.io/table-cleaner/">表格清洗</a> · <a href="https://ka-ggg.github.io/table-split-merge/">表格拆分/合并</a> · <a href="https://ka-ggg.github.io/image-compress/">图片压缩/格式转换</a></footer>
+  </footer>
 </div>
 <script src="core.js"></script>
 <script>
@@ -258,9 +264,24 @@
     a.href = out.toDataURL(type, 0.92);
     a.click();
     setStatus('已下载 ' + a.download);
+    $('done-card').hidden = false;
   }
   $('dlJpg').addEventListener('click', function () { download('image/jpeg'); });
   $('dlPng').addEventListener('click', function () { download('image/png'); });
+})();
+</script>
+<!-- 访问统计（GoatCounter，可插拔）：默认关闭，GOATCOUNTER_CODE 留空时不加载任何外部脚本。
+     注册后填入站点代码即可启用，步骤见仓库根目录 ANALYTICS.md。 -->
+<script>
+window.GOATCOUNTER_CODE = "";
+(function () {
+  var code = window.GOATCOUNTER_CODE;
+  if (!code) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = '//gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', 'https://' + code + '.goatcounter.com/count');
+  document.head.appendChild(s);
 })();
 </script>
 </body>

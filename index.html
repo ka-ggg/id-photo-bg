@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>证件照换底色 - 白底/蓝底/红底一键换，照片不上传</title>
+<title>证件照换底色 - 报名规格库/精确像素/限KB，照片不上传</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23438edb'/%3E%3Ccircle cx='50' cy='38' r='18' fill='%23fff'/%3E%3Cellipse cx='50' cy='88' rx='28' ry='22' fill='%23fff'/%3E%3C/svg%3E">
-<meta name="description" content="免费在线证件照换底色工具：白底、蓝底、红底互换，一寸/二寸尺寸裁剪。纯浏览器本地处理，照片不上传服务器，免注册打开即用。">
+<meta name="description" content="免费在线证件照换底色工具：白底、蓝底、红底互换；教资/教资认定/国考/护照报名规格一键套用，附官方出处；精确像素输出，JPG 自动压到指定 KB；成品预览和保存。纯浏览器本地处理，照片不上传服务器，免注册打开即用。">
 <style>
   :root { --ink:#1c2430; --muted:#5b6675; --line:#dde3ea; --accent:#2563eb; --bg:#f6f8fb; }
   * { box-sizing:border-box; }
@@ -18,27 +18,42 @@
   #drop.over { border-color:var(--accent); color:var(--accent); background:#eff5ff; }
   .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:12px 0; }
   .row label { color:var(--muted); font-size:14px; min-width:64px; }
-  button, select { font-size:15px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
+  button, select, input[type=number] { font-size:15px; padding:8px 14px; border:1px solid var(--line); border-radius:8px; background:#fff; cursor:pointer; }
+  select { max-width:100%; }
+  input[type=number] { width:92px; cursor:text; }
+  input[readonly] { background:#f4f6f9; color:var(--muted); }
   button.on { border-color:var(--accent); color:var(--accent); background:#eff5ff; font-weight:600; }
   button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
   .swatch { width:34px; height:34px; padding:0; border-radius:8px; }
   input[type=range] { flex:1; min-width:140px; }
   input[type=color] { width:44px; height:34px; border:1px solid var(--line); border-radius:8px; padding:2px; background:#fff; }
-  .stage { display:flex; gap:18px; flex-wrap:wrap; }
-  .stage figure { margin:0; text-align:center; }
+  .stage { display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start; }
+  .stage figure { margin:0; text-align:center; max-width:100%; }
   .stage figcaption { color:var(--muted); font-size:13px; margin-top:6px; }
-  canvas.preview { max-width:100%; max-height:460px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  canvas.preview, img.preview { max-width:100%; max-height:360px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  img.preview { display:block; }
+  .spec-info { background:#f8faff; border:1px solid #e3ecfa; border-radius:8px; padding:10px 12px; margin:6px 0 4px; font-size:13.5px; line-height:1.75; color:#39485c; }
+  .spec-info a { color:var(--accent); text-decoration:none; }
+  .spec-info .quote { color:#4b5a70; }
+  .warn { color:#b42318; background:#fff4f2; border:1px solid #f6c7c0; border-radius:8px; padding:8px 10px; font-size:13.5px; line-height:1.6; margin:8px 0; }
+  .final-info { font-size:14px; color:#1c2430; background:#f4f7fb; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-top:10px; line-height:1.7; min-height:20px; }
+  .final-info.ok { color:#0a5a2a; background:#f1fbf5; border-color:#bfe8d0; }
+  .final-info.bad { color:#b42318; background:#fff4f2; border-color:#f6c7c0; }
+  .final-file { color:var(--muted); font-size:13px; margin-top:4px; word-break:break-all; }
+  .save-hint { color:var(--muted); font-size:13.5px; margin-top:8px; line-height:1.7; }
   #status { color:var(--muted); font-size:14px; min-height:20px; }
   .note { color:var(--muted); font-size:14px; line-height:1.7; }
+  .note a, footer a { color:var(--accent); text-decoration:none; }
   footer { color:var(--muted); font-size:14px; line-height:1.8; margin-top:24px; }
   footer a { color:var(--accent); text-decoration:none; }
-  .hidden { display:none; }
+  .hidden { display:none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>证件照换底色</h1>
-  <p class="sub">白底、蓝底、红底一键互换，可裁成一寸 / 二寸标准尺寸。<strong>照片只在你的浏览器里处理，不上传服务器</strong>，免注册，打开即用。</p>
+  <p class="sub">白底、蓝底、红底一键互换，<strong>报名规格库</strong>一键套用教资/教资认定/国考/护照规格；精确像素输出、JPG 自动压到指定 KB、真实成品预览与保存。<strong>照片只在你的浏览器里处理，不上传服务器</strong>，免注册，打开即用。</p>
 
   <div class="card">
     <div id="drop">把证件照拖到这里，或点击选择照片（JPG / PNG）<br><span style="font-size:13px">没有照片？点下面的「用示例图试试」</span></div>
@@ -51,6 +66,13 @@
 
   <div class="card hidden" id="panel">
     <div class="row">
+      <label for="spec">报名规格</label>
+      <select id="spec"></select>
+      <span class="note">选规格会自动套用底色、像素和 KB</span>
+    </div>
+    <div id="specInfo" class="spec-info"></div>
+
+    <div class="row">
       <label>新底色</label>
       <button class="swatch color-btn" data-color="#ffffff" style="background:#ffffff" title="白底" aria-label="白底"></button>
       <button class="swatch color-btn on" data-color="#438edb" style="background:#438edb" title="蓝底" aria-label="蓝底"></button>
@@ -59,33 +81,35 @@
       <span id="colorName">蓝底</span>
     </div>
     <div class="row">
-      <label>尺寸</label>
-      <select id="size">
-        <option value="295x413" selected>一寸（295×413）</option>
-        <option value="413x579">二寸（413×579）</option>
-        <option value="413x531">小二寸（413×531）</option>
-        <option value="orig">原图比例（不裁剪）</option>
-      </select>
+      <label>输出像素</label>
+      <input type="number" id="outW" min="1" step="1" inputmode="numeric" aria-label="输出宽度"> ×
+      <input type="number" id="outH" min="1" step="1" inputmode="numeric" aria-label="输出高度">
+      <span id="pxHint" class="note">宽 × 高（像素）</span>
       <label style="min-width:auto">放大</label>
-      <input type="range" id="zoom" min="1" max="2" step="0.05" value="1">
+      <input type="range" id="zoom" min="1" max="2" step="0.05" value="1" aria-label="放大">
     </div>
+    <div id="sizeWarn" class="warn hidden"></div>
     <div class="row">
       <label>换底强度</label>
       <input type="range" id="tol" min="10" max="160" step="2" value="60">
       <span class="note">边缘没换干净就调大；头发/衣服被吃掉就调小</span>
     </div>
     <div class="stage">
-      <figure><canvas id="before" class="preview"></canvas><figcaption>原图（点击背景处可重新取色）</figcaption></figure>
-      <figure><canvas id="after" class="preview"></canvas><figcaption>换底后</figcaption></figure>
+      <figure><canvas id="before" class="preview" width="295" height="413"></canvas><figcaption>原图（点击背景处重新取色）</figcaption></figure>
+      <figure><canvas id="after" class="preview" width="295" height="413"></canvas><figcaption>换底后（目标像素）</figcaption></figure>
+      <figure><img id="finalImg" class="preview" alt="成品证件照（实际 JPEG，可长按保存）" hidden><figcaption>成品预览（真实 JPEG，可长按保存）</figcaption></figure>
     </div>
+    <div id="finalInfo" class="final-info">选择规格并载入照片后，这里显示实际输出像素、格式和文件大小。</div>
+    <div id="finalFile" class="final-file"></div>
     <div class="row">
-      <button class="primary" id="dlJpg" type="button">下载 JPG</button>
-      <button id="dlPng" type="button">下载 PNG</button>
+      <button class="primary" id="saveBtn" type="button" disabled>保存 / 分享照片</button>
+      <button id="dlPng" type="button">下载 PNG（多数报名系统只收 JPG）</button>
     </div>
+    <div class="save-hint">手机保存：点「保存 / 分享照片」；若没有弹出保存或分享，<strong>长按上方成品图 → 存储到照片</strong>。微信内如果无法下载，请长按图片保存或用浏览器打开。图片是否保存成功由系统决定，页面无法保证。</div>
     <div id="done-card" hidden style="border:1px solid #c9d8f5;background:#eff5ff;border-radius:12px;padding:14px 16px;margin-top:16px;font-size:14px;line-height:1.7">
-      <strong>下载好了。</strong>报名系统常限制照片大小——还要压到指定 KB？同系列的
+      <strong>已触发保存 / 下载。</strong>请到手机的「照片」、系统分享面板或浏览器的下载列表里确认文件。还可以用同系列的
       <a href="https://ka-ggg.github.io/image-compress/?utm_source=id-photo-bg&utm_medium=done">图片压缩 / 格式转换</a>
-      可以压到指定 KB 以内，同样在浏览器本地处理，照片不上传。
+      处理其他图片，同样在浏览器本地处理，照片不上传。
     </div>
   </div>
 
@@ -94,23 +118,31 @@
     · 适合<strong>纯色背景</strong>的证件照（白墙、蓝幕布等拍的都行）；背景有花纹、景物或阴影很重时效果有限。<br>
     · 换不干净：调大「换底强度」，或点一下原图的背景处重新取色再试。<br>
     · 人物边缘被吃掉（头发丝、浅色衣服）：调小「换底强度」。<br>
-    · 全部处理都在本地完成，关掉页面照片就没了，不会留存；页面不加载第三方统计脚本。
+    · 全部处理都在本地完成，关掉页面照片就没了，不会留存；页面不加载第三方统计脚本。<br>
+    · 文件上限按 <code>KB × 1024 × 97%</code> 留余量（同时兼容按 1000 和 1024 计算的系统）；只调 JPG 压缩质量，<strong>不改变你指定的像素</strong>。PNG 下载保留，但不做 KB 限制，多数报名系统只收 JPG。
   </div>
 
   <div class="card note">
-    <strong>教师资格考试（教资）报名照片规格说明</strong><br>
-    · 官方要求：本人近 6 个月以内的免冠、正面、彩色、<strong>白底</strong>证件照，显示头部和肩的上部，不戴帽子、头巾、发带、墨镜；格式 JPG/JPEG，文件<strong>不大于 200KB</strong>。<br>
-    · 用本工具时：底色选<strong>白底</strong>，下载选 <strong>JPG</strong>；下载后请核对文件大小，超过 200KB 可用同系列<a href="https://ka-ggg.github.io/image-compress/">图片压缩工具</a>把目标大小设为 200KB 以内再压一次。<br>
-    · 本工具一寸输出为 295×413 像素，这是工具的输出尺寸；上述官方页面未给出统一的像素/DPI 要求，具体以报考省份公告和报名系统提示为准。<br>
-    · 本工具只做换底色与裁剪，<strong>不保证审核通过</strong>——照片是否合格由报名系统与考区审核决定，上传前请对照本省公告自查。<br>
-    · 出处（2026-12-25 核查）：中国教育考试网《考试如何报名？》<a href="https://ntce.neea.cn/html1/report/2307/272-1.htm">ntce.neea.cn</a>（该页未标注发布日期）；四川省教育考试院《四川省2026年下半年中小学教师资格考试面试报名公告》<a href="https://www.neea.cn/html1/report/2610/55-1.htm">neea.cn</a>。各省公告细节可能不同，以本省最新公告为准。
+    <strong>规格库与出处边界</strong><br>
+    · 报名规格的出处、原文关键句和核查日期（2026-12-25）会显示在规格下拉框下方。官方未给统一像素的规格（如教资）用 1 寸安全值，<strong>以当年 / 本省公告和报名系统提示为准，本工具不保证审核通过</strong>。<br>
+    · 国考只做源照片预处理，必须再用报名系统的「照片处理工具」处理并保存；护照数字相片另见国家移民管理局《出入境证件相片照相指引》。<br>
+    · 考研报名：2027 年重庆报名公告要求用学信网 APP <strong>在线拍摄 / 上传</strong>本人报名照片，未见全国统一的公开像素 / KB 规格，所以本工具不设考研预设。<br>
+    · 本地 AI 抠图和 6 寸排版打印本轮<strong>评估后不做</strong>，原因和前置验证门见仓库 README。
+  </div>
+
+  <div class="card note">
+    <strong>教师资格考试报名照片规格说明</strong><br>
+    · 教资笔试 / 面试：白底、JPG / JPEG、文件不大于 200KB。官方页面未给统一像素 / DPI，本工具用 1 寸 295×413 作为安全尺寸，本省公告和报名系统可能有不同要求。出处（2026-12-25 核查）：中国教育考试网《考试如何报名？》<a href="https://ntce.neea.edu.cn/html1/report/2307/272-1.htm" target="_blank" rel="noopener">ntce.neea.edu.cn</a>；四川省教育考试院 2026 年下半年面试报名公告 <a href="https://www.sceea.cn/Html/202610/Newsdetail_4995.html" target="_blank" rel="noopener">sceea.cn</a>。<br>
+    · 教资认定：中国教师资格网上的 2026 上半年湖北认定公告写明白底、JPG、≤190KB；像素范围 290–300 × 408–418 来自 2021 年重庆认定通知（同一官网）。<br>
+    · <strong>本工具只做换底色、裁剪和文件大小处理，不保证审核通过</strong>——照片是否合格由报名系统与考区审核决定，上传前请对照本省公告自查。
   </div>
 
   <footer>
     同系列小工具：
     <a href="https://ka-ggg.github.io/table-cleaner/?utm_source=id-photo-bg&utm_medium=footer">表格清洗</a> ·
     <a href="https://ka-ggg.github.io/table-split-merge/?utm_source=id-photo-bg&utm_medium=footer">表格拆分/合并</a> ·
-    <a href="https://ka-ggg.github.io/image-compress/?utm_source=id-photo-bg&utm_medium=footer">图片压缩/格式转换</a><br>
+    <a href="https://ka-ggg.github.io/image-compress/?utm_source=id-photo-bg&utm_medium=footer">图片压缩/格式转换</a> ·
+    <a href="https://ka-ggg.github.io/image-watermark/?utm_source=id-photo-bg&utm_medium=footer">图片批量加水印</a><br>
     作者是一名高二在读学生，负责提需求与验收；本工具主要由 AI（Muse）协助完成，在此致谢。开源（MIT）：<a href="https://github.com/ka-ggg/id-photo-bg">github.com/ka-ggg/id-photo-bg</a>
   </footer>
 </div>
@@ -121,62 +153,290 @@
   var core = window.IdPhotoCore;
   var $ = function (id) { return document.getElementById(id); };
   var srcCanvas = document.createElement('canvas'); // 原图（限幅后）
-  var bgSample = null;      // 背景样本色 [r,g,b]
+  var workCanvas = document.createElement('canvas'); // 裁剪+换底后的工作分辨率
+  var bgSample = null;
   var targetHex = '#438edb';
   var hasImage = false;
+  var currentSpec = null;
+  var lastPlan = null;
+  var finalSeq = 0;
+  var finalBlob = null;
+  var finalName = '';
+  var finalURL = null;
+  var currentFinal = null;
+  var debounce = null;
+  var finalDebounce = null;
 
+  var COLOR_NAMES = { '#ffffff': '白底', '#438edb': '蓝底', '#d9001b': '红底' };
+  function bgLabel(hex) { return COLOR_NAMES[String(hex).toLowerCase()] || ('自定义 ' + hex); }
   function setStatus(t) { $('status').textContent = t || ''; }
-
-  function loadImage(img) {
-    var maxSide = 1600;
-    var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-    srcCanvas.width = Math.round(img.width * scale);
-    srcCanvas.height = Math.round(img.height * scale);
-    srcCanvas.getContext('2d').drawImage(img, 0, 0, srcCanvas.width, srcCanvas.height);
-    var d = srcCanvas.getContext('2d').getImageData(0, 0, srcCanvas.width, srcCanvas.height);
-    bgSample = core.sampleBackground(d.data, srcCanvas.width, srcCanvas.height);
-    hasImage = true;
-    $('panel').classList.remove('hidden');
-    setStatus('已载入 ' + img.width + '×' + img.height + '，自动识别背景色 rgb(' + bgSample.join(',') + ')');
-    render();
+  function setWarn(t) {
+    var el = $('sizeWarn');
+    if (!t) { el.textContent = ''; el.classList.add('hidden'); return; }
+    el.textContent = t; el.classList.remove('hidden');
   }
 
-  function cropRect() {
-    var v = $('size').value;
-    if (v === 'orig') return { x: 0, y: 0, w: srcCanvas.width, h: srcCanvas.height };
-    var parts = v.split('x');
-    return core.centerCrop(srcCanvas.width, srcCanvas.height,
-      Number(parts[0]) / Number(parts[1]), Number($('zoom').value));
+  function limitText(spec) {
+    if (spec && spec.maxKB && spec.minKB) return '文件 ' + spec.minKB + '–' + spec.maxKB + 'KB';
+    if (spec && spec.maxKB) return '文件 ≤' + spec.maxKB + 'KB';
+    return '文件大小不限';
   }
 
-  function render() {
+  function optionLabel(spec) {
+    return spec.name + '（' + spec.width + '×' + spec.height + ' · ' + bgLabel(spec.bgHex) + ' · ' + limitText(spec) + '）';
+  }
+
+  function buildSpecSelect() {
+    var sel = $('spec');
+    var groups = {};
+    core.SPECS.forEach(function (s) {
+      var g = s.group || (s.official ? '报名规格' : '通用尺寸');
+      if (!groups[g]) groups[g] = [];
+      groups[g].push(s);
+    });
+    var html = '';
+    Object.keys(groups).forEach(function (g) {
+      html += '<optgroup label="' + g + '">';
+      groups[g].forEach(function (s) {
+        html += '<option value="' + s.key + '"' + (s.key === 'one-inch' ? ' selected' : '') + '>' + optionLabel(s) + '</option>';
+      });
+      html += '</optgroup>';
+    });
+    html += '<optgroup label="自定义"><option value="custom">自定义像素（不限制文件大小）</option><option value="orig">原图比例（不裁剪）</option></optgroup>';
+    sel.innerHTML = html;
+  }
+
+  function specInfoHtml(v, spec) {
+    var html = '';
+    if (v === 'custom') {
+      return '<strong>自定义像素</strong>：宽高由你输入，不限制文件大小；底色可自由选择。报名前请对照公告的像素 / KB 要求，本工具不保证审核通过。';
+    }
+    if (v === 'orig') {
+      return '<strong>原图比例（不裁剪）</strong>：输出像素跟随裁剪前原图，不限制文件大小。报名前请对照公告，本工具不保证审核通过。';
+    }
+    if (!spec) return '';
+    html += '<strong>' + spec.name + '</strong> · ' + spec.width + '×' + spec.height + ' · ' + bgLabel(spec.bgHex) + ' · JPG · ' + limitText(spec);
+    if (spec.official) {
+      html += '<br>出处：<a id="specSource" href="' + spec.sourceUrl + '" target="_blank" rel="noopener noreferrer">' + spec.sourceName + '</a>（核查于 ' + spec.verifiedAt + '）';
+      if (spec.sourceQuote) html += '<br><span class="quote">官方原文关键句：“' + spec.sourceQuote + '”</span>';
+      (spec.extraSources || []).forEach(function (x) {
+        html += '<br>补充出处：<a href="' + x.url + '" target="_blank" rel="noopener noreferrer">' + x.name + '</a>';
+        if (x.quote) html += ' <span class="quote">（“' + x.quote + '”）</span>';
+      });
+      html += '<br>注：' + spec.note;
+    } else {
+      html += '<br>' + spec.note;
+    }
+    html += '<br><strong>以当年 / 本省公告为准，不保证审核通过；上传前请对照公告自查。</strong>';
+    return html;
+  }
+
+  function updateColorUI() {
+    var hex = String(targetHex).toLowerCase();
+    document.querySelectorAll('.color-btn').forEach(function (b) {
+      b.classList.toggle('on', String(b.getAttribute('data-color')).toLowerCase() === hex);
+    });
+    var customInput = $('custom');
+    if (/^#[0-9a-f]{6}$/i.test(hex)) customInput.value = hex;
+    $('colorName').textContent = bgLabel(hex);
+  }
+
+  function setColor(hex) {
+    targetHex = hex;
+    updateColorUI();
+    renderSoon();
+  }
+
+  function onSpecSelect() {
+    var v = $('spec').value;
+    var outW = $('outW'), outH = $('outH');
+    if (v === 'custom') {
+      currentSpec = null;
+      outW.readOnly = false; outH.readOnly = false;
+      $('pxHint').textContent = '自定义宽 × 高（像素）';
+      if (!outW.value) outW.value = 295;
+      if (!outH.value) outH.value = 413;
+    } else if (v === 'orig') {
+      currentSpec = null;
+      outW.readOnly = true; outH.readOnly = true;
+      $('pxHint').textContent = '跟随原图';
+      if (hasImage) { outW.value = srcCanvas.width; outH.value = srcCanvas.height; }
+    } else {
+      currentSpec = core.getSpec(v) || null;
+      if (currentSpec) {
+        outW.readOnly = true; outH.readOnly = true;
+        outW.value = currentSpec.width; outH.value = currentSpec.height;
+        $('pxHint').textContent = '由规格锁定（选「自定义像素」可改）';
+        if (currentSpec.bgHex && currentSpec.bgHex.toLowerCase() !== targetHex.toLowerCase()) {
+          targetHex = currentSpec.bgHex; updateColorUI();
+        }
+      }
+    }
+    $('specInfo').innerHTML = specInfoHtml(v, currentSpec);
+    if (hasImage) renderSoon();
+  }
+
+  function setFinalInvalid(message) {
+    finalSeq++;
+    finalBlob = null; finalName = ''; currentFinal = null;
+    var img = $('finalImg'); img.hidden = true;
+    if (finalURL) { URL.revokeObjectURL(finalURL); finalURL = null; }
+    img.removeAttribute('src');
+    $('finalFile').textContent = '';
+    $('finalInfo').textContent = message || '';
+    $('finalInfo').className = 'final-info';
+    $('saveBtn').disabled = true;
+  }
+
+  function setFinalResult(blob, spec, plan, specName, bgName, lowBg) {
+    var check = core.checkJpegSize(blob.size, spec);
+    var label = limitText(spec).replace('文件 ', '');
+    var dims = plan.width + '×' + plan.height;
+    var base = dims + ' · JPEG · ' + core.formatKB(blob.size);
+    var status;
+    if (check.ok) {
+      status = (spec && (spec.maxKB || spec.minKB)) ? ('达标（' + label + '）') : '未限制文件大小';
+    } else if (check.status === 'belowMin') {
+      status = '低于下限（需 ' + label + '，已用最高质量仍不足；请换细节更多的原图，或核对报名系统要求）';
+    } else {
+      status = '超过上限（需 ' + label + '，最低质量仍超限；请换原图或规格）';
+    }
+    if (lowBg) status += ' · 提示：只换掉了很少的背景，可点原图背景处重新取色或调大换底强度。';
+    finalBlob = blob;
+    finalName = core.buildFileName({ specName: specName, bgName: bgName, width: plan.width, height: plan.height, bytes: blob.size, format: 'jpg' });
+    currentFinal = { blob: blob, name: finalName, check: check };
+    if (finalURL) URL.revokeObjectURL(finalURL);
+    finalURL = URL.createObjectURL(blob);
+    var img = $('finalImg');
+    img.src = finalURL;
+    img.hidden = false;
+    $('finalInfo').textContent = base + ' · ' + status;
+    $('finalInfo').className = 'final-info ' + (check.ok ? 'ok' : 'bad');
+    $('finalFile').textContent = '文件名：' + finalName;
+    $('saveBtn').disabled = !check.ok;
+  }
+
+  function updateFinal(plan, spec, specName, bgName, lowBg) {
+    var seq = ++finalSeq;
+    var budget = core.sizeBudget(spec && spec.maxKB != null ? spec.maxKB : null, spec && spec.minKB ? spec.minKB : null);
+    var encode = function (q) {
+      return new Promise(function (resolve) {
+        $('after').toBlob(function (blob) { resolve(blob ? blob.size : Infinity); }, 'image/jpeg', q);
+      });
+    };
+    core.findJpegQuality(encode, { maxBytes: budget.maxBytes, minBytes: budget.minBytes, startQuality: 0.92 })
+      .then(function (result) {
+        if (seq !== finalSeq) return null;
+        return new Promise(function (resolve) {
+          $('after').toBlob(function (blob) { resolve(blob); }, 'image/jpeg', result.quality);
+        });
+      })
+      .then(function (blob) {
+        if (seq !== finalSeq) return;
+        if (!blob) { setFinalInvalid('生成 JPG 失败，请重试或换一张图片。'); return; }
+        setFinalResult(blob, spec, plan, specName, bgName, lowBg);
+      })
+      .catch(function (err) {
+        if (seq !== finalSeq) return;
+        setFinalInvalid('生成 JPG 失败：' + (err && err.message ? err.message : '未知错误') + '。请重试或换一张图片。');
+      });
+  }
+
+  function renderNow() {
     if (!hasImage) return;
-    var r = cropRect();
-    var before = $('before'), after = $('after');
-    [before, after].forEach(function (c) { c.width = r.w; c.height = r.h; });
-    before.getContext('2d').drawImage(srcCanvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
-    var ctx = after.getContext('2d');
-    ctx.drawImage(srcCanvas, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
-    var imgData = ctx.getImageData(0, 0, r.w, r.h);
-    var res = core.replaceBackground(imgData.data, r.w, r.h, {
+    var v = $('spec').value;
+    var outW = $('outW'), outH = $('outH');
+    var req;
+    if (v === 'orig') {
+      req = { outW: srcCanvas.width, outH: srcCanvas.height };
+    } else if (v === 'custom') {
+      req = { outW: Number(outW.value), outH: Number(outH.value) };
+    } else {
+      var spec = core.getSpec(v) || currentSpec;
+      if (!spec) return;
+      req = { outW: spec.width, outH: spec.height };
+    }
+    var plan = core.planOutput({
+      srcWidth: srcCanvas.width, srcHeight: srcCanvas.height,
+      outWidth: req.outW, outHeight: req.outH,
+      zoom: Number($('zoom').value),
+      preserveSourceAspect: v === 'orig'
+    });
+    if (!plan.ok) {
+      setWarn('输出像素必须是大于 0 的整数（当前宽高无效）。');
+      setFinalInvalid('等待有效的宽高（宽、高都要是大于 0 的整数）。');
+      return;
+    }
+    if (plan.clamped) {
+      setWarn('输出超过 1600 万像素，已按比例限制为 ' + plan.width + '×' + plan.height + ' 像素。');
+      if (v === 'custom') { outW.value = plan.width; outH.value = plan.height; }
+    } else if (v !== 'custom' || (req.outW === plan.width && req.outH === plan.height)) {
+      setWarn('');
+    }
+    if (v === 'orig') { outW.value = plan.width; outH.value = plan.height; }
+    lastPlan = plan;
+    var crop = plan.sourceCrop;
+
+    // 原图预览：按目标像素显示，避免“预览和下载尺寸不一致”
+    var before = $('before');
+    before.width = plan.width; before.height = plan.height;
+    var bctx = before.getContext('2d');
+    bctx.imageSmoothingEnabled = true; bctx.imageSmoothingQuality = 'high';
+    bctx.drawImage(srcCanvas, crop.x, crop.y, crop.w, crop.h, 0, 0, plan.width, plan.height);
+
+    // 在工作分辨率上换底（保持边缘质量），再缩放到精确目标像素
+    workCanvas.width = crop.w; workCanvas.height = crop.h;
+    var wctx = workCanvas.getContext('2d');
+    wctx.drawImage(srcCanvas, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+    var wd = wctx.getImageData(0, 0, crop.w, crop.h);
+    var res = core.replaceBackground(wd.data, crop.w, crop.h, {
       bg: bgSample,
       target: core.hexToRgb(targetHex),
       tolerance: Number($('tol').value),
       feather: 30
     });
-    ctx.putImageData(imgData, 0, 0);
-    if (res.replaced / res.total < 0.02) {
-      setStatus('提示：只换掉了很少的背景，可能背景不是纯色，或点一下原图背景处重新取色。');
-    }
+    wctx.putImageData(wd, 0, 0);
+
+    var after = $('after');
+    after.width = plan.width; after.height = plan.height;
+    var actx = after.getContext('2d');
+    actx.imageSmoothingEnabled = true; actx.imageSmoothingQuality = 'high';
+    actx.drawImage(workCanvas, 0, 0, crop.w, crop.h, 0, 0, plan.width, plan.height);
+
+    var lowBg = (res.replaced / res.total) < 0.02;
+    var spec = core.getSpec(v) || null;
+    var specName = spec ? (spec.shortName || spec.name) : (v === 'orig' ? '原图比例' : '自定义');
+    updateFinal(plan, spec, specName, bgLabel(targetHex), lowBg);
   }
 
-  var debounce = null;
-  function renderSoon() { clearTimeout(debounce); debounce = setTimeout(render, 120); }
+  var debounceTimer = null;
+  function renderSoon() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function () {
+      if (!hasImage) return;
+      renderNow();
+    }, 120);
+  }
 
-  // 文件选择 / 拖放
-  var drop = $('drop'), file = $('file');
-  drop.addEventListener('click', function () { file.click(); });
-  file.addEventListener('change', function () { if (file.files[0]) readFile(file.files[0]); });
+  function loadImage(img) {
+    var maxSide = 1600;
+    var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+    srcCanvas.width = Math.max(1, Math.round(img.width * scale));
+    srcCanvas.height = Math.max(1, Math.round(img.height * scale));
+    var ctx = srcCanvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, srcCanvas.width, srcCanvas.height);
+    var d = ctx.getImageData(0, 0, srcCanvas.width, srcCanvas.height);
+    bgSample = core.sampleBackground(d.data, srcCanvas.width, srcCanvas.height);
+    hasImage = true;
+    $('panel').classList.remove('hidden');
+    if ($('spec').value === 'orig') { $('outW').value = srcCanvas.width; $('outH').value = srcCanvas.height; }
+    setStatus('已载入 ' + img.width + '×' + img.height + '，自动识别背景色 rgb(' + bgSample.join(',') + ')');
+    renderNow();
+  }
+
+  var drop = $('drop'), fileInput = $('file');
+  drop.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () { if (fileInput.files[0]) readFile(fileInput.files[0]); });
   ['dragover', 'dragenter'].forEach(function (e) {
     drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add('over'); });
   });
@@ -187,6 +447,7 @@
     var f = ev.dataTransfer.files && ev.dataTransfer.files[0];
     if (f) readFile(f);
   });
+
   function readFile(f) {
     if (!/^image\//.test(f.type)) { setStatus('请选择图片文件（JPG / PNG）。'); return; }
     var url = URL.createObjectURL(f);
@@ -201,77 +462,128 @@
     var c = document.createElement('canvas'); c.width = 600; c.height = 800;
     var g = c.getContext('2d');
     g.fillStyle = '#1a9e4b'; g.fillRect(0, 0, 600, 800);
-    g.fillStyle = '#2b3a55'; // 肩膀/衣服
+    g.fillStyle = '#2b3a55';
     g.beginPath(); g.ellipse(300, 820, 230, 300, 0, Math.PI, 0); g.fill();
-    g.fillStyle = '#f2c9a4'; // 脖子+脸
+    g.fillStyle = '#f2c9a4';
     g.fillRect(272, 430, 56, 110);
     g.beginPath(); g.ellipse(300, 330, 115, 140, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#22252b'; // 头发
+    g.fillStyle = '#22252b';
     g.beginPath(); g.ellipse(300, 235, 122, 80, 0, Math.PI, 0); g.fill();
     g.fillRect(178, 235, 26, 150); g.fillRect(396, 235, 26, 150);
-    g.fillStyle = '#ffffff'; // 白衬衫领（内部浅色，不应被误换）
+    g.fillStyle = '#ffffff';
     g.beginPath(); g.moveTo(255, 540); g.lineTo(345, 540); g.lineTo(300, 640); g.closePath(); g.fill();
     var img = new Image();
-    img.onload = function () { loadImage(img); setStatus('示例图（程序绘制）已载入，试试切换白底/蓝底/红底。'); };
+    img.onload = function () { loadImage(img); setStatus('示例图（程序绘制）已载入，试试切换白底/蓝底/红底或选择报名规格。'); };
     img.src = c.toDataURL('image/png');
   });
 
-  // 底色选择
-  var names = { '#ffffff': '白底', '#438edb': '蓝底', '#d9001b': '红底' };
+  // 规格与颜色
+  $('spec').addEventListener('change', onSpecSelect);
   document.querySelectorAll('.color-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      targetHex = btn.getAttribute('data-color');
-      $('custom').value = targetHex;
-      $('colorName').textContent = names[targetHex] || targetHex;
-      document.querySelectorAll('.color-btn').forEach(function (b) { b.classList.toggle('on', b === btn); });
-      render();
-    });
+    btn.addEventListener('click', function () { setColor(btn.getAttribute('data-color')); });
   });
   $('custom').addEventListener('input', function () {
     targetHex = $('custom').value;
-    $('colorName').textContent = '自定义 ' + targetHex;
-    document.querySelectorAll('.color-btn').forEach(function (b) { b.classList.remove('on'); });
+    updateColorUI();
     renderSoon();
   });
-
-  $('size').addEventListener('change', render);
+  ['outW', 'outH'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      if ($('spec').value !== 'custom') return;
+      renderSoon();
+    });
+  });
   $('zoom').addEventListener('input', renderSoon);
   $('tol').addEventListener('input', renderSoon);
 
   // 点击原图背景重新取色
   $('before').addEventListener('click', function (ev) {
+    if (!hasImage || !lastPlan) return;
     var rect = ev.target.getBoundingClientRect();
-    var r = cropRect();
-    var x = Math.floor((ev.clientX - rect.left) / rect.width * r.w) + r.x;
-    var y = Math.floor((ev.clientY - rect.top) / rect.height * r.h) + r.y;
+    var crop = lastPlan.sourceCrop;
+    var x = Math.floor((ev.clientX - rect.left) / rect.width * crop.w) + crop.x;
+    var y = Math.floor((ev.clientY - rect.top) / rect.height * crop.h) + crop.y;
     x = Math.max(0, Math.min(srcCanvas.width - 1, x));
     y = Math.max(0, Math.min(srcCanvas.height - 1, y));
     var d = srcCanvas.getContext('2d').getImageData(x, y, 1, 1).data;
     bgSample = [d[0], d[1], d[2]];
     setStatus('已按点击处取背景色 rgb(' + bgSample.join(',') + ')');
-    render();
+    renderNow();
   });
 
-  function download(type) {
-    if (!hasImage) return;
-    var v = $('size').value;
-    var out = document.createElement('canvas');
-    if (v === 'orig') { out.width = $('after').width; out.height = $('after').height; }
-    else { var p = v.split('x'); out.width = Number(p[0]); out.height = Number(p[1]); }
-    out.getContext('2d').drawImage($('after'), 0, 0, out.width, out.height);
+  function triggerDownload(blob, name) {
     var a = document.createElement('a');
-    a.download = '证件照-' + ($('colorName').textContent.replace(/\s.*/, '')) + '-' + out.width + 'x' + out.height + (type === 'image/png' ? '.png' : '.jpg');
-    a.href = out.toDataURL(type, 0.92);
+    var url = URL.createObjectURL(blob);
+    a.download = name;
+    a.href = url;
+    document.body.appendChild(a);
     a.click();
-    setStatus('已下载 ' + a.download);
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+
+  function canUseShare(file) {
+    try {
+      return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [file] }));
+    } catch (e) { return false; }
+  }
+
+  function savePhoto() {
+    if (!currentFinal || !currentFinal.blob) { setStatus('请先载入照片并等待成品生成。'); return; }
+    if ($('saveBtn').disabled) { setStatus('当前成品未满足规格限制，先看上方提示。'); return; }
+    var file;
+    try {
+      file = new File([currentFinal.blob], currentFinal.name, { type: 'image/jpeg' });
+    } catch (e) {
+      setStatus('当前浏览器不支持生成待保存文件，请长按成品图保存。');
+      return;
+    }
+    if (canUseShare(file)) {
+      navigator.share({ files: [file], title: currentFinal.name }).then(function () {
+        setStatus('已打开系统分享面板。是否保存到相册取决于你的手机系统。');
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') { setStatus('已取消分享。'); return; }
+        setStatus('系统分享不可用，已改为下载。');
+        fallbackDownload();
+      });
+    } else {
+      fallbackDownload();
+    }
+  }
+
+  function fallbackDownload() {
+    triggerDownload(currentFinal.blob, currentFinal.name);
+    setStatus('已开始下载：' + currentFinal.name + '。手机若没有自动保存，请长按上方成品图 → 存储到照片；微信内若无法下载，请长按图片保存或用浏览器打开。');
     $('done-card').hidden = false;
   }
-  $('dlJpg').addEventListener('click', function () { download('image/jpeg'); });
-  $('dlPng').addEventListener('click', function () { download('image/png'); });
+
+  $('saveBtn').addEventListener('click', savePhoto);
+
+  $('dlPng').addEventListener('click', function () {
+    if (!hasImage || !lastPlan) { setStatus('请先载入照片。'); return; }
+    $('after').toBlob(function (blob) {
+      if (!blob) { setStatus('生成 PNG 失败，请换一张图片重试。'); return; }
+      var v = $('spec').value;
+      var spec = core.getSpec(v) || null;
+      var specName = spec ? (spec.shortName || spec.name) : (v === 'orig' ? '原图比例' : '自定义');
+      var name = core.buildFileName({ specName: specName, bgName: bgLabel(targetHex), width: lastPlan.width, height: lastPlan.height, bytes: blob.size, format: 'png' });
+      triggerDownload(blob, name);
+      setStatus('已开始下载 ' + name + '。注意：多数报名系统只收 JPG，PNG 未做 KB 限制；PNG 文件 ' + core.formatKB(blob.size) + '。');
+      $('done-card').hidden = false;
+    }, 'image/png');
+  });
+
+  buildSpecSelect();
+  $('specInfo').innerHTML = specInfoHtml('one-inch', core.getSpec('one-inch'));
+  onSpecSelect();
+
+  // 访问统计（GoatCounter，可插拔）：本页默认且应保持关闭，GOATCOUNTER_CODE 留空时不加载任何外部脚本。
+  // 证件照页处理人脸照片，仓库决定不启用统计；步骤见 ANALYTICS.md。本文件不加载任何其他第三方脚本。
+  window.GOATCOUNTER_CODE = window.GOATCOUNTER_CODE || '';
 })();
 </script>
 <!-- 访问统计（GoatCounter，可插拔）：默认关闭，GOATCOUNTER_CODE 留空时不加载任何外部脚本。
-     注册后填入站点代码即可启用，步骤见仓库根目录 ANALYTICS.md。 -->
+     本仓（id-photo-bg）处理人脸照片，决定保持留空、不启用统计；步骤见仓库根目录 ANALYTICS.md。 -->
 <script>
 window.GOATCOUNTER_CODE = "";
 (function () {

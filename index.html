@@ -118,7 +118,7 @@
     · 适合<strong>纯色背景</strong>的证件照（白墙、蓝幕布等拍的都行）；背景有花纹、景物或阴影很重时效果有限。<br>
     · 换不干净：调大「换底强度」，或点一下原图的背景处重新取色再试。<br>
     · 人物边缘被吃掉（头发丝、浅色衣服）：调小「换底强度」。<br>
-    · 全部处理都在本地完成，关掉页面照片就没了，不会留存；页面不加载第三方统计脚本。<br>
+    · 全部处理都在本地完成，关掉页面照片就没了，不会留存；页面使用 GoatCounter 访问统计（无 cookie，只记页面访问）。<br>
     · 文件上限按 <code>KB × 1024 × 97%</code> 留余量（同时兼容按 1000 和 1024 计算的系统）；只调 JPG 压缩质量，<strong>不改变你指定的像素</strong>。PNG 下载保留，但不做 KB 限制，多数报名系统只收 JPG。
   </div>
 
@@ -585,7 +585,7 @@
 <!-- 访问统计（GoatCounter，可插拔）：默认关闭，GOATCOUNTER_CODE 留空时不加载任何外部脚本。
      本仓（id-photo-bg）处理人脸照片，决定保持留空、不启用统计；步骤见仓库根目录 ANALYTICS.md。 -->
 <script>
-window.GOATCOUNTER_CODE = "";
+window.GOATCOUNTER_CODE = "ka-ggg";
 (function () {
   var code = window.GOATCOUNTER_CODE;
   if (!code) return;

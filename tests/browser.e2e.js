@@ -195,11 +195,11 @@ async function uploadFile(page, file, expectedStatus) {
       console.log(`\n[${vp.name}] ${vp.width}x${vp.height}`);
 
       // 隐私/隐私口径/零第三方脚本
-      assert.strictEqual(await page.evaluate(() => window.GOATCOUNTER_CODE), '', 'GOATCOUNTER_CODE 默认必须为空');
-      assert.strictEqual(await page.evaluate(() => !!document.querySelector('script[src*="goatcounter"], script[src*="gc.zgo.at"]')), false, '不应加载统计脚本');
+      assert.strictEqual(await page.evaluate(() => window.GOATCOUNTER_CODE), 'ka-ggg', 'GOATCOUNTER_CODE 已启用为 ka-ggg');
+      assert.strictEqual(await page.evaluate(() => !!document.querySelector('script[src*="gc.zgo.at"]')), true, '应加载 GoatCounter 统计脚本');
       const body = await page.evaluate(() => document.body.innerText);
       assert.ok(body.includes('照片只在你的浏览器里处理，不上传服务器') || body.includes('照片只在浏览器里处理，不上传服务器'), '应声明照片不上传');
-      assert.ok(body.includes('页面不加载第三方统计脚本'), '应声明不加载第三方统计脚本');
+      assert.ok(body.includes('页面使用 GoatCounter 访问统计'), '应声明使用 GoatCounter 访问统计');
       assert.ok(!body.includes('一次' + '过审'), '页面不得出现过审承诺文案');
       assert.ok(body.includes('不保证审核通过'), '页面应声明不保证审核通过');
       const watermark = await page.$eval('a[href*="image-watermark"]', a => a.getAttribute('href'));
